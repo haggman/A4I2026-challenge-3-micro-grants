@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicGraph Advisor — Municipal Relief Grant Copilot</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Marked.js for Markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    /* Markdown prose styles inside message bubbles */
+    .prose-custom h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 0.75rem; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.4rem; }
+    .prose-custom h2 { font-size: 1.2rem; font-weight: 700; margin-top: 1rem; margin-bottom: 0.5rem; color: #1e293b; }
+    .prose-custom h3 { font-size: 1.05rem; font-weight: 600; margin-top: 0.9rem; margin-bottom: 0.4rem; color: #1e293b; }
+    .prose-custom h4 { font-size: 0.95rem; font-weight: 600; margin-top: 0.6rem; margin-bottom: 0.3rem; color: #334155; }
+    .prose-custom p { margin-bottom: 0.65rem; line-height: 1.6; }
+    .prose-custom ul { list-style-type: disc; margin-left: 1.25rem; margin-bottom: 0.65rem; }
+    .prose-custom ol { list-style-type: decimal; margin-left: 1.25rem; margin-bottom: 0.65rem; }
+    .prose-custom li { margin-bottom: 0.25rem; }
+    .prose-custom table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.85rem; }
+    .prose-custom th, .prose-custom td { border: 1px solid #cbd5e1; padding: 0.45rem 0.65rem; text-align: left; }
+    .prose-custom th { background-color: #f1f5f9; font-weight: 600; }
+    .prose-custom pre { background: #0f172a; color: #f8fafc; padding: 0.85rem; border-radius: 0.5rem; overflow-x: auto; font-family: monospace; font-size: 0.82rem; margin: 0.75rem 0; }
+    .prose-custom code:not(pre code) { background: #e2e8f0; color: #0f172a; padding: 0.15rem 0.35rem; border-radius: 0.25rem; font-size: 0.85em; font-family: monospace; }
+    .prose-custom blockquote { border-left: 4px solid #3b82f6; padding-left: 0.75rem; color: #334155; font-style: italic; background: #eff6ff; padding: 0.5rem 0.75rem; border-radius: 0 0.375rem 0.375rem 0; margin: 0.65rem 0; }
+    .prose-custom hr { border-top: 1px solid #e2e8f0; margin: 0.85rem 0; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 h-screen flex flex-col font-sans">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 px-5 py-3 flex items-center justify-between shadow-sm flex-shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow">
+        <i class="fa-solid fa-network-wired text-lg"></i>
+      </div>
+      <div>
+        <div class="flex items-center space-x-2">
+          <h1 class="font-bold text-slate-900 text-base leading-tight">CivicGraph Advisor</h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+            <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span> Live Online
+          </span>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+            Cloud Run
+          </span>
+        </div>
+        <p class="text-xs text-slate-500">Municipal Relief Grant Allocation Copilot • Central Market Corridor</p>
+      </div>
+    </div>
+    <div class="flex items-center space-x-2 text-xs">
+      <!-- LLM Backend Status Pill -->
+      <div id="llmStatusBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+        <span class="w-1.5 h-1.5 mr-1.5 bg-indigo-500 rounded-full animate-pulse"></span>
+        <span id="llmStatusText">Detecting Backend LLM...</span>
+      </div>
+      <!-- Configure Settings Button -->
+      <button onclick="openSettingsModal()" title="LLM & Key Settings" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-key text-slate-500"></i>
+        <span class="hidden md:inline">LLM Key</span>
+      </button>
+      <a href="/docs" target="_blank" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-book"></i>
+        <span>API Docs</span>
+      </a>
+      <button onclick="toggleSidebar()" class="lg:hidden px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium">
+        <i class="fa-solid fa-sliders"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Body Layout -->
+  <div class="flex-1 flex overflow-hidden">
+    
+    <!-- Left Sidebar: Parameters & Quick Prompts -->
+    <aside id="sidebar" class="w-80 bg-white border-r border-slate-200 flex flex-col flex-shrink-0 overflow-y-auto hidden lg:flex">
+      <div class="p-4 border-b border-slate-100">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center justify-between">
+          <span>Corridor Parameters</span>
+          <i class="fa-solid fa-sliders text-slate-400"></i>
+        </h2>
+        
+        <!-- Budget Setting -->
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Available Relief Budget</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-semibold">$</span>
+            <input id="budgetInput" type="number" step="5000" value="50000" class="w-full pl-8 pr-3 py-1.5 text-sm font-semibold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Recommended: $50,000 relief scenario</p>
+        </div>
+
+        <!-- Target Corridor -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Target Commercial Corridor</label>
+          <div class="w-full px-3 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg text-slate-700 flex items-center justify-between">
+            <span>Central Market (San Francisco)</span>
+            <span class="text-emerald-600 font-semibold">Tract 06075012502</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Candidate Selection Checklist -->
+      <div class="p-4 border-b border-slate-100 flex-1">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Corridor Applicants</h2>
+        <div class="space-y-2 text-xs" id="candidatesList">
+          <label class="flex items-start p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            <input type="checkbox" name="candidate" value="biz_hw_01" checked class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+            <div class="ml-2 flex-1">
+              <div class="font-semibold text-slate-800">Central City Hardware</div>
+              <div class="text-[11px] text-slate-500">1082 Market St • $60k req</div>
+              <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-medium text-[10px]">Intermediary Hub</span>
+            </div>
+          </label>
+          <label class="flex items-start p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            <input type="checkbox" name="candidate" value="biz_gift_02" checked class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+            <div class="ml-2 flex-1">
+              <div class="font-semibold text-slate-800">Market Artisan Gifts</div>
+              <div class="text-[11px] text-slate-500">1124 Market St • $30k req (Distress: 9.1)</div>
+              <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium text-[10px]">Leaf Node (Runner-Up)</span>
+            </div>
+          </label>
+          <label class="flex items-start p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            <input type="checkbox" name="candidate" value="biz_bakery_03" checked class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+            <div class="ml-2 flex-1">
+              <div class="font-semibold text-slate-800">Golden Gate Artisan Breads</div>
+              <div class="text-[11px] text-slate-500">988 Market St • $50k req</div>
+              <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 font-medium text-[10px]">Cluster Hub</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Quick Action Prompt Buttons -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Analysis Actions</h2>
+        <div class="space-y-1.5">
+          <button onclick="sendQuickPrompt('Evaluate the corridor with a $50,000 budget and produce the Grant Memo')" class="w-full text-left px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-sm transition flex items-center justify-between">
+            <span>📋 Generate Grant Memo</span>
+            <i class="fa-solid fa-file-contract text-blue-200"></i>
+          </button>
+          <button onclick="sendQuickPrompt('Why fund Central City Hardware and not the runner-up Market Artisan Gifts?')" class="w-full text-left px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium transition flex items-center justify-between">
+            <span>⚖️ Winner vs. Runner-Up</span>
+            <i class="fa-solid fa-scale-balanced text-slate-400"></i>
+          </button>
+          <button onclick="sendQuickPrompt('Show the downstream cascade traversal for biz_hw_01')" class="w-full text-left px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium transition flex items-center justify-between">
+            <span>🕸️ Downstream Cascade</span>
+            <i class="fa-solid fa-diagram-project text-slate-400"></i>
+          </button>
+          <button onclick="sendQuickPrompt('Check upstream vendor viability and supplier health')" class="w-full text-left px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium transition flex items-center justify-between">
+            <span>🛡️ Upstream Solvency Audit</span>
+            <i class="fa-solid fa-truck text-slate-400"></i>
+          </button>
+          <button onclick="sendQuickPrompt('Who is the neighborhood? Show Census tract demographics')" class="w-full text-left px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium transition flex items-center justify-between">
+            <span>📍 Census Equity Audit</span>
+            <i class="fa-solid fa-users text-slate-400"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Container -->
+    <main class="flex-1 flex flex-col bg-slate-50 overflow-hidden">
+      
+      <!-- Messages Thread -->
+      <div id="chatMessages" class="flex-1 p-5 overflow-y-auto space-y-4">
+        
+        <!-- Welcome Message -->
+        <div class="flex items-start space-x-3 max-w-4xl">
+          <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow">
+            AG
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-slate-800 text-sm max-w-3xl prose-custom">
+            <h3 class="font-bold text-slate-900 text-base mb-1">Welcome, Grant Officer</h3>
+            <p>I am <strong>CivicGraph Advisor</strong>, your municipal economic resilience copilot for commercial corridor micro-grants. Rather than allocating funds based solely on short-term distress scores, I analyze <strong>bidirectional property graphs</strong> to discover which grant protects the greatest downstream corridor continuity.</p>
+            <p class="text-xs text-slate-500 font-medium mt-2 mb-3">Click a quick question to begin or type your instruction below:</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="sendQuickPrompt('Evaluate the corridor with a $50,000 budget and produce the Grant Memo')" class="px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-medium transition">
+                📋 Evaluate corridor with $50,000 budget
+              </button>
+              <button onclick="sendQuickPrompt('Why fund Central City Hardware instead of Market Artisan Gifts?')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-medium transition">
+                ⚖️ Why winner vs. runner-up?
+              </button>
+              <button onclick="sendQuickPrompt('Show the downstream graph traversal for biz_hw_01')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-medium transition">
+                🕸️ Show downstream graph traversal
+              </button>
+              <button onclick="sendQuickPrompt('Who is the neighborhood? Show tract demographics where money lands')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-medium transition">
+                📍 Who is the neighborhood? (Tract demographics)
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Input Bar -->
+      <div class="p-4 bg-white border-t border-slate-200 flex-shrink-0 shadow-lg">
+        <form id="chatForm" onsubmit="handleChatSubmit(event)" class="max-w-4xl mx-auto flex items-end space-x-2">
+          <div class="flex-1 relative">
+            <textarea id="messageInput" rows="1" placeholder="Ask CivicGraph Advisor (e.g., 'Evaluate corridor with $50,000 budget' or 'Why not the runner-up?')..." class="w-full resize-none px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm text-slate-800 placeholder-slate-400 bg-slate-50 focus:bg-white transition" onkeydown="handleKeyDown(event)"></textarea>
+          </div>
+          <button type="submit" id="sendBtn" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium text-sm transition shadow flex items-center justify-center space-x-1.5 disabled:opacity-50">
+            <span>Send</span>
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+          </button>
+        </form>
+        <div class="max-w-4xl mx-auto flex items-center justify-between mt-2 text-[11px] text-slate-400 px-1">
+          <span>Press Enter to send, Shift+Enter for new line</span>
+          <span>Challenge 3 • BigQuery Property Graph & Responsible AI</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const chatMessages = document.getElementById('chatMessages');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const budgetInput = document.getElementById('budgetInput');
+    const sidebar = document.getElementById('sidebar');
+
+    function toggleSidebar() {
+      sidebar.classList.toggle('hidden');
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleChatSubmit(e);
+      }
+    }
+
+    function getSelectedCandidates() {
+      const checkboxes = document.querySelectorAll('input[name="candidate"]:checked');
+      return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    function sendQuickPrompt(promptText) {
+      messageInput.value = promptText;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    // Fetch and display active LLM backend status
+    async function checkLlmBackendStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        const badge = document.getElementById('llmStatusBadge');
+        const text = document.getElementById('llmStatusText');
+        if (data.llm_active) {
+          badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+          text.innerHTML = `🟢 LLM: ${data.model} (${data.backend.split('(')[0].trim()})`;
+        } else {
+          badge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+          text.innerHTML = '🟡 Standby / Rule Fallback';
+        }
+      } catch (e) {
+        console.warn('Status check notice:', e);
+      }
+    }
+    checkLlmBackendStatus();
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      const budget = parseFloat(budgetInput.value) || 50000.0;
+      const candidates = getSelectedCandidates();
+      const storedKey = localStorage.getItem('civicgraph_gemini_api_key') || null;
+
+      // Append User message
+      appendMessage('user', text);
+      messageInput.value = '';
+      sendBtn.disabled = true;
+
+      // Append loading indicator
+      const loadingId = appendLoadingIndicator();
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            budget: budget,
+            candidate_ids: candidates,
+            api_key: storedKey
+          })
+        });
+
+        const data = await response.json();
+        removeLoadingIndicator(loadingId);
+
+        if (data.status === 'success' || data.reply) {
+          appendMessage('assistant', data.reply || data.grant_memo || 'Evaluation complete.', data);
+        } else {
+          appendMessage('assistant', '⚠️ Error: ' + (data.detail || 'Could not process query.'));
+        }
+      } catch (err) {
+        removeLoadingIndicator(loadingId);
+        appendMessage('assistant', '⚠️ Network error: ' + err.message);
+      } finally {
+        sendBtn.disabled = false;
+        messageInput.focus();
+      }
+    }
+
+    function appendMessage(role, content, meta = null) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = role === 'user' ? 'flex justify-end' : 'flex items-start space-x-3 max-w-4xl';
+
+      if (role === 'user') {
+        msgDiv.innerHTML = `
+          <div class="bg-blue-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-xl text-sm shadow-sm font-medium">
+            ${escapeHtml(content)}
+          </div>
+        `;
+      } else {
+        const parsedHtml = marked.parse(content);
+        const uniqueId = 'memo-' + Date.now();
+        const backendLabel = meta && meta.backend ? meta.backend : 'Gemini 2.5 Flash / Vertex AI';
+        const isLlm = meta && meta.llm_active;
+        const pillColor = isLlm ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200';
+
+        msgDiv.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow">
+            AG
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-4 shadow-sm text-slate-800 text-sm max-w-3xl prose-custom relative group">
+            <button onclick="copyToClipboard('${uniqueId}')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600 px-2 py-1 rounded bg-slate-50 border border-slate-200 text-xs opacity-0 group-hover:opacity-100 transition shadow-sm" title="Copy raw markdown">
+              <i class="fa-regular fa-copy mr-1"></i> Copy
+            </button>
+            <div id="${uniqueId}">${parsedHtml}</div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+              <span class="inline-flex items-center px-2 py-0.5 rounded border ${pillColor}">
+                <i class="fa-solid fa-microchip mr-1.5 text-[10px]"></i>
+                ${escapeHtml(backendLabel)}
+              </span>
+              <span>GQL Graph: a4i_econ.corridor_graph</span>
+            </div>
+          </div>
+        `;
+        msgDiv.dataset.raw = content;
+      }
+
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendLoadingIndicator() {
+      const id = 'loading-' + Date.now();
+      const loadDiv = document.createElement('div');
+      loadDiv.id = id;
+      loadDiv.className = 'flex items-start space-x-3 max-w-4xl';
+      loadDiv.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow animate-pulse">
+          AG
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm text-slate-600 text-xs flex items-center space-x-2">
+          <i class="fa-solid fa-brain fa-spin text-indigo-600"></i>
+          <span>Reasoning with Gemini 2.5 Flash, traversing GQL graph & evaluating resilience...</span>
+        </div>
+      `;
+      chatMessages.appendChild(loadDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return id;
+    }
+
+    function removeLoadingIndicator(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    function copyToClipboard(id) {
+      const container = document.getElementById(id);
+      if (!container) return;
+      const parent = container.closest('[data-raw]');
+      const rawText = parent ? parent.dataset.raw : container.innerText;
+      navigator.clipboard.writeText(rawText).then(() => {
+        alert('Copied Grant Memo markdown to clipboard!');
+      });
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Settings Modal Handlers
+    function openSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      const input = document.getElementById('geminiApiKeyInput');
+      input.value = localStorage.getItem('civicgraph_gemini_api_key') || '';
+      modal.classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function saveSettings() {
+      const input = document.getElementById('geminiApiKeyInput');
+      const val = input.value.trim();
+      if (val) {
+        localStorage.setItem('civicgraph_gemini_api_key', val);
+      } else {
+        localStorage.removeItem('civicgraph_gemini_api_key');
+      }
+      closeSettingsModal();
+      checkLlmBackendStatus();
+      alert('LLM settings updated!');
+    }
+  </script>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-sliders text-indigo-600"></i>
+          <h3 class="font-bold text-slate-800 text-sm">LLM Backend & Key Configuration</h3>
+        </div>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-sm">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-slate-600">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Server Backend (Active Default)</label>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 font-mono text-[11px]">
+            Google Cloud Vertex AI • Gemini 2.5 Flash
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Authenticated via Cloud Run Application Default Credentials.</p>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Custom Gemini API Key (Optional)</label>
+          <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-xs">
+          <p class="text-[11px] text-slate-400 mt-1">Leave empty to use the server's default Vertex AI Gemini model.</p>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end space-x-2">
+        <button onclick="closeSettingsModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium text-xs">Cancel</button>
+        <button onclick="saveSettings()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

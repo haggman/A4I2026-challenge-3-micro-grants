@@ -1,0 +1,35 @@
+{
+  "corridor": "central-market",
+  "budget": 50000.0,
+  "candidates": [
+    "biz_hw_01",
+    "biz_gift_02",
+    "biz_bakery_03"
+  ],
+  "candidate_profiles": [
+    {
+      "id": "biz_hw_01",
+      "name": "Central City Hardware & Building Supply",
+      "type": "Intermediary Supply Hub",
+      "requested_grant": 15000,
+      "downstream_dependencies": "3 contractor crews, lumber supplier, corner lunch counter",
+      "upstream_status": "Stable (Bay Area Wholesale Hardware)"
+    },
+    {
+      "id": "biz_gift_02",
+      "name": "Market Artisan Gifts & Novelties",
+      "type": "Retail Leaf Node (High Distress)",
+      "requested_grant": 15000,
+      "downstream_dependencies": "0 downstream businesses",
+      "upstream_status": "National commodity out-of-state distributor"
+    },
+    {
+      "id": "biz_bakery_03",
+      "name": "Golden Gate Artisan Breads & Bakery",
+      "type": "Food Service Producer Hub",
+      "requested_grant": 20000,
+      "downstream_dependencies": "Espresso bar, catering company (SBA fragile)",
+      "upstream_status": "Stable (NorCal Organic Milling Co-op)"
+    }
+  ]
+}
